@@ -1,0 +1,1 @@
+rm -r zookeeper/data/version-2/*

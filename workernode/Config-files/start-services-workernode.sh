@@ -9,7 +9,8 @@ SERVICE2=${HADOOP_HOME}/bin/yarn
 DAEMON2=nodemanager
 
 
-
+echo "Borramos logs antiguos de Kafka"
+sh scripts/delete-kafka-logs.sh
 # Iniciamos el demonio del DataNode y chequeamos si ha arrancado
  ${SERVICE1} --daemon start ${DAEMON1}
 status=$?

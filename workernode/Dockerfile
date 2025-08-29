@@ -34,7 +34,8 @@ COPY Config-files/mongod.conf /etc/mongod.conf
 #COPY Config-files/workernode2.server.properties kafka/config/workernode2.server.properties
 #COPY Config-files/workernode2.server.properties kafka/config/workernode3.server.properties
 
-
+#Script de limpieza de logs de Kafka
+COPY Config-files/delete-kafka-logs.sh ${BASE_DIR}/scripts
 
 # Script de inicio 
 COPY Config-files/start-services-workernode.sh ${BASE_DIR}/start-services.sh
@@ -58,7 +59,7 @@ EXPOSE 9092 19092 9093 29093 9094 39094
 # Expose mongo default and aditional port
 EXPOSE 27017-27027
 
-WORKDIR ${HADOOP_HOME}
+WORKDIR /home
 
 RUN echo "$LOG_TAG Iniciando demonios"
 CMD ["/opt/bd/start-services.sh"]

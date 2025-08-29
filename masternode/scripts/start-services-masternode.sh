@@ -1,5 +1,5 @@
 #!/bin/bash
-
+echo "Estamos en $PWD"
 #HADOOP_HOME=/opt/bd/hadoop/
 #Namenode
 HDFS_SERVICE=${HADOOP_HOME}/bin/hdfs
@@ -11,6 +11,10 @@ RESOURCE_MANAGER_DAEMON=resourcemanager
 
 #Spark
 SPARK_MASTER_SERVICE=${SPARK_HOME}/
+
+# Limpiamos logs antiguos de Kafka para que no den problemas
+sh scripts/delete-zookeeper-logs.sh
+echo "Limpiados logs antiguos de Kafka"
 
 # Formateamos el NameNode en modo no interactivo
 # si existen datos, no se reformatea
@@ -35,10 +39,16 @@ fi
 
 # Esperamos a que el demonio este iniciado
 while ! ps aux | grep ${NAMENODE_DAEMON} | grep -q -v grep
-do 
-    sleep 1 
+do
+    sleep 1
 done
 
+# Salir del safemode para evitar errores de borrado automatico de ficheros de configuracion
+echo "Saliendo del safemode"
+hdfs dfsadmin -safemode leave
+echo "Fuera del safemode de Hadoop"
+
+hdfs dfs -put conf/batch.conf /
 # Se crean los directorios de datos necesarios en las rutas que serviran de volumen si no existen
 mkdir -p /home/zookeeper/data && mkdir -p /home/mongo/db
 
@@ -68,6 +78,8 @@ sleep 3
 kafka-topics.sh --create --topic streaming-query --bootstrap-server workernode1:9092
 kafka-topics.sh --create --topic output --bootstrap-server workernode1:9092
 
+
+
 # Arrancar el streaming
 sh /home/scripts/run-spark-streaming.sh &
 
@@ -75,9 +87,10 @@ sh /home/scripts/run-spark-streaming.sh &
 streamlit run /home/streamlit/busqueda.py &
 
 
+
 # Mientras el demonio esté vivo, el contenedor sigue activo
 while true
-do 
+do
   sleep 10
   if ! ps aux | grep ${NAMENODE_DAEMON} | grep -q -v grep
   then
